@@ -1,0 +1,64 @@
+# ══════════════════════════════════════════════════════════════
+#  Trader-DEX-V2 Configuration
+#  Copy this to config.yaml and fill in your values
+# ══════════════════════════════════════════════════════════════
+
+exchange:
+  name: "binance"
+  websocket_url: "wss://stream.binance.com:9443/ws"
+  rest_url: "https://api.binance.com"
+  api_key: "${BINANCE_API_KEY}"
+  api_secret: "${BINANCE_API_SECRET}"
+  reconnect_delay: "5s"
+  ping_interval: "30s"
+  max_retries: 10
+
+pairs:
+  - symbol: "ethusdt"
+    base_decimals: 18
+    quote_decimals: 6
+    tick_size: "0.01"
+    lot_size: "0.0001"
+  - symbol: "btcusdt"
+    base_decimals: 8
+    quote_decimals: 6
+    tick_size: "0.01"
+    lot_size: "0.00001"
+
+alpha:
+  window_size: 100
+  entry_z_score: 2.0
+  exit_z_score: 0.5
+  lookback_bars: 500
+  min_spread: 0.0001
+  max_spread: 0.05
+  update_rate_ms: 100
+
+risk:
+  max_drawdown_pct: 5.0
+  max_position_usd: 10000.0
+  max_daily_loss_usd: 500.0
+  cooldown_period: "30s"
+  max_open_positions: 3
+
+execution:
+  max_gas_price_gwei: 100
+  gas_limit_buffer: 1.2
+  confirmation_blocks: 2
+  tx_timeout: "2m"
+  nonce_retry_delay: "500ms"
+  max_tx_retries: 3
+  use_flashbots: true
+  flashbots_endpoint: "https://relay.flashbots.net"
+
+blockchain:
+  rpc_url: "${ETH_RPC_URL}"
+  private_rpc_url: "${ETH_PRIVATE_RPC_URL}"
+  chain_id: 1
+  vault_address: "${VAULT_CONTRACT_ADDRESS}"
+  private_key_env_var: "TRADER_PRIVATE_KEY"
+
+metrics:
+  enabled: true
+  port: 9090
+  path: "/metrics"

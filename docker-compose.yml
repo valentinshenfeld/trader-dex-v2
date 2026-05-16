@@ -1,0 +1,75 @@
+# ══════════════════════════════════════════════════════════════
+#  Trader-DEX-V2 Docker Compose
+#  Services: Trading Bot, Prometheus, Grafana
+# ══════════════════════════════════════════════════════════════
+
+services:
+  # ── Trading Bot ──
+  trader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trader-dex-v2
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - trader-net
+    depends_on:
+      - prometheus
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9090/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  # ── Prometheus ──
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: trader-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9091:9090"
+    networks:
+      - trader-net
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+
+  # ── Grafana ──
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: trader-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-trader123}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    networks:
+      - trader-net
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  trader-net:
+    driver: bridge
